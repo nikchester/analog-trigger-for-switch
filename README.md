@@ -3,6 +3,11 @@
 #### Connect any USB controller to your Nintendo Switch ! 
 ***Support any controller***: PC controllers, Wheels, Dualshock 3, Dualshock 4, Dualsense (PS5), XBOX, XBOX360, XBOXONE, Wii, SInput, ...
 
+> **This fork adds [Racing mode](#racing-mode)**: an analog trigger (RT) works as an analog throttle in
+> racing games, through the right stick. Toggle it from Ultrahand without a reboot. Everything else is
+> [o0Zz/sys-con](https://github.com/o0Zz/sys-con). Step-by-step setup:
+> [Installation wiki](https://github.com/nikchester/sys-con/wiki/Installation).
+
 ## Description
 Sys-con is a Nintendo Switch module that adds support for all HID and XID joysticks and gamepads to the Nintendo Switch.
 Only **USB** connection is supported (For Bluetooth connection prefer to use ndeadly's [MissionControl](https://github.com/ndeadly/MissionControl))
