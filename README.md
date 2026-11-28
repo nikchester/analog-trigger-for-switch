@@ -1,9 +1,9 @@
-# sys-con Racing
+# Analog Trigger for Switch
 
 #### A Nintendo Switch sysmodule for racing games: analog throttle on your controller's trigger
 
 The Switch's ZR is digital: a racing game only knows whether the trigger is pressed, not how far.
-sys-con Racing turns the analog RT of a USB controller into an analog throttle. The trigger's travel
+Analog Trigger for Switch turns the analog RT of a USB controller into an analog throttle. The trigger's travel
 drives the right stick up, and racing games that read the throttle from the right stick get
 smooth, partial gas.
 
@@ -13,10 +13,10 @@ smooth, partial gas.
   Adapter, SInput, 8BitDo in XInput mode, and generic PC pads on the `[default]` profile. The
   PlayStation profiles bind ZR to a button, so the mode leaves them alone.
 
-Step-by-step setup: [Installation wiki](https://github.com/nikchester/sys-con/wiki/Installation).
+Step-by-step setup: [Installation wiki](https://github.com/nikchester/analog-trigger-for-switch/wiki/Installation).
 
 ## Description
-sys-con Racing is a fork of [o0Zz/sys-con](https://github.com/o0Zz/sys-con), the sysmodule that adds
+Analog Trigger for Switch is a fork of [o0Zz/sys-con](https://github.com/o0Zz/sys-con), the sysmodule that adds
 support for HID and XID joysticks and gamepads to the Nintendo Switch. Everything sys-con does still
 works: PC controllers, wheels, Dualshock 3, Dualshock 4, Dualsense (PS5), Xbox, Xbox 360, Xbox One,
 Wii, SInput and more. Racing mode is what this fork adds.
@@ -26,7 +26,7 @@ use ndeadly's [MissionControl](https://github.com/ndeadly/MissionControl). Racin
 reach controllers paired through it.
 
 ## Installation
-Download the latest zip from the [releases page](https://github.com/nikchester/sys-con/releases). Extract it to your SD card root folder, overwriting existing files, and reboot your switch.
+Download the latest zip from the [releases page](https://github.com/nikchester/analog-trigger-for-switch/releases). Extract it to your SD card root folder, overwriting existing files, and reboot your switch.
 
 The zip ships `/config/sys-con/config.ini`. Keep it when updating: an older `config.ini` left in place can
 invert both sticks' Y axis, since its stick bindings use the opposite sign. Copy any custom sections over
