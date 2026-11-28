@@ -518,6 +518,13 @@ For an in-depth explanation of how sys-con works, see [doc/ARCHITECTURE.md](doc/
 In order to debug the applicaiton, you can directly refer to the logs available there: `/config/sys-con/log.txt`.
 
 ## Credits
+
+### Analog Trigger for Switch
+- **nikchester** For Racing mode: the analog trigger as a throttle, and its Ultrahand toggle.
+
+### sys-con
+This project is a fork of [sys-con](https://github.com/o0Zz/sys-con). Everything except Racing mode is their work.
+- **[o0Zz](https://github.com/o0Zz)** The author of sys-con.
 - **Texita** For contributions to controller testing and mappings.
 - **gingerphoenix10** For implementing the Steam controller driver.
 - **hagenbui** For the Xbox Wireless Adapter driver ([sys-con-wireless-adapter-xbox](https://github.com/hagenbui/sys-con-wireless-adapter-xbox)), a port of [xow](https://github.com/medusalix/xow) by **medusalix**.
