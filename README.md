@@ -1,16 +1,29 @@
-# Sys-con
+# sys-con Racing
 
-#### Connect any USB controller to your Nintendo Switch ! 
-***Support any controller***: PC controllers, Wheels, Dualshock 3, Dualshock 4, Dualsense (PS5), XBOX, XBOX360, XBOXONE, Wii, SInput, ...
+#### A Nintendo Switch sysmodule for racing games: analog throttle on your controller's trigger
 
-> **This fork adds [Racing mode](#racing-mode)**: an analog trigger (RT) works as an analog throttle in
-> racing games, through the right stick. Toggle it from Ultrahand without a reboot. Everything else is
-> [o0Zz/sys-con](https://github.com/o0Zz/sys-con). Step-by-step setup:
-> [Installation wiki](https://github.com/nikchester/sys-con/wiki/Installation).
+The Switch's ZR is digital: a racing game only knows whether the trigger is pressed, not how far.
+sys-con Racing turns the analog RT of a USB controller into an analog throttle. The trigger's travel
+drives the right stick up, and racing games that read the throttle from the right stick get
+smooth, partial gas.
+
+- Toggle [Racing mode](#racing-mode) from Ultrahand, no reboot. The mode stays on after a reboot.
+- Bind **accelerate** to **right stick up** in the game. Half the trigger is half the throttle.
+- Works with controllers whose RT is bound to an analog axis: Xbox 360, Xbox One, the Xbox Wireless
+  Adapter, SInput, 8BitDo in XInput mode, and generic PC pads on the `[default]` profile. The
+  PlayStation profiles bind ZR to a button, so the mode leaves them alone.
+
+Step-by-step setup: [Installation wiki](https://github.com/nikchester/sys-con/wiki/Installation).
 
 ## Description
-Sys-con is a Nintendo Switch module that adds support for all HID and XID joysticks and gamepads to the Nintendo Switch.
-Only **USB** connection is supported (For Bluetooth connection prefer to use ndeadly's [MissionControl](https://github.com/ndeadly/MissionControl))
+sys-con Racing is a fork of [o0Zz/sys-con](https://github.com/o0Zz/sys-con), the sysmodule that adds
+support for HID and XID joysticks and gamepads to the Nintendo Switch. Everything sys-con does still
+works: PC controllers, wheels, Dualshock 3, Dualshock 4, Dualsense (PS5), Xbox, Xbox 360, Xbox One,
+Wii, SInput and more. Racing mode is what this fork adds.
+
+Only **USB** connection is supported, including a wireless controller's USB receiver. For Bluetooth,
+use ndeadly's [MissionControl](https://github.com/ndeadly/MissionControl). Racing mode does not
+reach controllers paired through it.
 
 ## Installation
 Download the latest zip from the [releases page](https://github.com/nikchester/sys-con/releases). Extract it to your SD card root folder, overwriting existing files, and reboot your switch.
