@@ -68,6 +68,8 @@ jobs:
         with:
           name: sys-con-${{ steps.version.outputs.version }}
           path: out/
+          # out/switch/.packages holds the Ultrahand package; upload-artifact skips dot-dirs by default.
+          include-hidden-files: true
           if-no-files-found: error
 
   release:
