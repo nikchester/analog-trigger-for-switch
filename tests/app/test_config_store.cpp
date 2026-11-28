@@ -228,3 +228,20 @@ TEST(Configuration, test_load_config_without_vibration_template)
 
     EXPECT_FALSE(config.rumble.IsValid());
 }
+
+TEST(Configuration, test_load_config_analog_triggers)
+{
+    syscon::StdFileManager fileManager;
+    ::syscon::config::Initialize(fileManager);
+
+    // 8BitDo Ultimate 2.4G in XInput mode: ZR comes from [default] as an analog axis.
+    ControllerConfig ultimate;
+    EXPECT_EQ(::syscon::config::LoadControllerConfig(CONFIG_FULLPATH_PROJECT, &ultimate, 0x2dc8, 0x3106, false, ""), 0);
+    EXPECT_EQ(ultimate.profile, "xbox360");
+    EXPECT_EQ(ultimate.buttonsAnalog[GamepadButton::ZR].bind, AnalogAxis::Ry);
+
+    // Playstation Classic controller: ZR is a button, so racing mode leaves it alone.
+    ControllerConfig classic;
+    EXPECT_EQ(::syscon::config::LoadControllerConfig(CONFIG_FULLPATH_PROJECT, &classic, 0x054c, 0x0cda, false, ""), 0);
+    EXPECT_EQ(classic.buttonsAnalog[GamepadButton::ZR].bind, AnalogAxis::Unknown);
+}

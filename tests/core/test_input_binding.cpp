@@ -277,3 +277,72 @@ TEST(BaseController, test_input_complex_combination)
     EXPECT_TRUE(normalizedData.buttons[GamepadButton::DPAD_RIGHT]);
     EXPECT_FLOAT_EQ(normalizedData.sticks[0].axis_x, -0.5f);
 }
+
+TEST(BaseController, test_trigger_travel_spans_the_whole_axis)
+{
+    ControllerConfig config;
+    config.buttonsAnalog[GamepadButton::ZL].bind = AnalogAxis::Rx;
+    config.buttonsAnalog[GamepadButton::ZR].bind = AnalogAxis::Ry;
+    config.analogDeadzonePercent[AnalogAxis::Ry] = 5;
+
+    MockBaseController controller(std::make_unique<MockDevice>(), config, std::make_unique<MockLogger>());
+
+    const struct
+    {
+        float axis;
+        float travel;
+    } cases[] = {
+        {-1.0f, 0.0f},
+        {-0.5f, 0.25f},
+        {0.02f, 0.51f}, // inside the 5% deadzone, which must not flatten half travel
+        {1.0f, 1.0f},
+    };
+
+    for (const auto &c : cases)
+    {
+        NormalizedButtonData normalizedData{};
+        RawInputData inputData;
+        inputData.analog[AnalogAxis::Rx] = c.axis;
+        inputData.analog[AnalogAxis::Ry] = c.axis;
+        controller.MapRawInputToNormalized(inputData, &normalizedData);
+
+        EXPECT_FLOAT_EQ(normalizedData.triggers[0], c.travel) << "axis " << c.axis;
+        EXPECT_FLOAT_EQ(normalizedData.triggers[1], c.travel) << "axis " << c.axis;
+    }
+}
+
+TEST(BaseController, test_trigger_travel_follows_an_inverted_binding)
+{
+    ControllerConfig config;
+    config.buttonsAnalog[GamepadButton::ZL].bind = AnalogAxis::Z;
+    config.buttonsAnalog[GamepadButton::ZL].sign = -1.0f;
+
+    RawInputData inputData;
+    inputData.analog[AnalogAxis::Z] = -1.0f;
+
+    NormalizedButtonData normalizedData{};
+    MockBaseController controller(std::make_unique<MockDevice>(), config, std::make_unique<MockLogger>());
+    controller.MapRawInputToNormalized(inputData, &normalizedData);
+
+    EXPECT_FLOAT_EQ(normalizedData.triggers[0], 1.0f);
+}
+
+TEST(BaseController, test_trigger_travel_is_zero_for_a_digital_trigger)
+{
+    ControllerConfig config;
+    config.buttonsPin[GamepadButton::ZL][0] = 7;
+    config.buttonsPin[GamepadButton::ZR][0] = 8;
+
+    RawInputData inputData;
+    inputData.buttons[7] = true;
+    inputData.buttons[8] = true;
+
+    NormalizedButtonData normalizedData{};
+    MockBaseController controller(std::make_unique<MockDevice>(), config, std::make_unique<MockLogger>());
+    controller.MapRawInputToNormalized(inputData, &normalizedData);
+
+    EXPECT_TRUE(normalizedData.buttons[GamepadButton::ZL]);
+    EXPECT_TRUE(normalizedData.buttons[GamepadButton::ZR]);
+    EXPECT_FLOAT_EQ(normalizedData.triggers[0], 0.0f);
+    EXPECT_FLOAT_EQ(normalizedData.triggers[1], 0.0f);
+}

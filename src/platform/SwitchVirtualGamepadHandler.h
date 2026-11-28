@@ -58,6 +58,9 @@ public:
     virtual controllerlib::Status UpdateInput(uint32_t timeout_us);
     virtual Result UpdateOutput();
 
+    // Applies to every pad whose ZR is bound to an analog axis; safe to call from any thread.
+    static void SetRacingMode(bool enabled);
+
     static void ConvertAxisToSwitchAxis(float x, float y, int32_t *x_out, int32_t *y_out);
     static void ConvertMotionToSwitchMotion(const controllerlib::NormalizedMotion &motion, HidVector *acceleration, HidVector *angular_velocity);
     static u8 ControllerTypeToDeviceType(controllerlib::ControllerType type);

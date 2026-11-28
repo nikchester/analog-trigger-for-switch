@@ -30,6 +30,8 @@ namespace controllerlib
         // Indexed by GamepadButton, not by pin (RawInputData::buttons is the pin-indexed one).
         GamepadButtonStates buttons{};
         NormalizedStick sticks[2]{};
+        // Travel of ZL and ZR, 0 released to 1 fully pressed; 0 for a trigger bound to pins only.
+        float triggers[2]{};
         NormalizedMotion motion{};
     };
 

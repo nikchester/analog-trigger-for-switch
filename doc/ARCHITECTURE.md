@@ -103,7 +103,7 @@ One pass of this runs per controller, per poll, on that controller's own thread:
      ▼  NormalizedButtonData   buttons indexed by GamepadButton, sticks as floats,
      │                         motion in SDL's frame (see NormalizedMotion)
  SwitchVirtualGamepadHandler::UpdateInput()
-     │
+     │                                   racing mode: ZR travel replaces the right stick Y
      ▼
  SwitchHDLHandler / SwitchMITMHandler    publish to the console as a virtual pad
 ```
@@ -136,7 +136,7 @@ Two consequences to be careful about:
 
 | Thread | Created in | Priority / core | Does |
 |---|---|---|---|
-| main | `main.cpp` | — | init, then waits |
+| main | `main.cpp` | — | init, then checks `racing.flag` every 500 ms (racing mode) |
 | USB event | `usb_module.cpp` | `0x3A`, any core | waits on USB events, probes interfaces, builds controllers |
 | USB interface change | `usb_module.cpp` | `0x2C`, any core | notices unplugs, calls `RemoveAllNonPlugged` |
 | per-controller polling | `SwitchVirtualGamepadHandler::InitThread` | config `polling_thread_priority`, **core 3** | the pipeline above, one thread per controller |

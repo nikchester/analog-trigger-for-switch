@@ -1,6 +1,7 @@
 #include "SwitchVirtualGamepadHandler.h"
 #include "HorizonResult.h"
 #include "SwitchLogger.h"
+#include <atomic>
 #include <chrono>
 #include <cassert>
 #include <cstring>
@@ -9,6 +10,19 @@ using namespace controllerlib;
 
 namespace
 {
+    std::atomic<bool> g_racing_mode{false};
+
+    /*
+        For games that read an analog throttle from the right stick: ZR's travel pushes it up
+        in place of the stick's own Y. The ZR press is dropped, or a half-pressed trigger would
+        also send full digital gas.
+    */
+    void ApplyRacingMode(NormalizedButtonData *data)
+    {
+        data->sticks[1].axis_y = -data->triggers[1];
+        data->buttons[GamepadButton::ZR] = false;
+    }
+
     constexpr struct
     {
         GamepadButton button;
@@ -332,6 +346,9 @@ Status SwitchVirtualGamepadHandler::UpdateInput(uint32_t timeout_us)
 
     auto startTimer = std::chrono::steady_clock::now();
 
+    if (g_racing_mode.load(std::memory_order_relaxed) && m_controller->GetConfig().buttonsAnalog[GamepadButton::ZR].bind != AnalogAxis::Unknown)
+        ApplyRacingMode(&buttonData);
+
     for (const auto &entry : NpadButtons)
     {
         if (buttonData.buttons[entry.button])
@@ -408,6 +425,11 @@ void SwitchVirtualGamepadHandler::BuildHdlsDeviceInfo(HiddbgHdlsDeviceInfo *devi
     deviceInfo->singleColorButtons = __builtin_bswap32(m_controller->GetConfig().buttonsColor.rgbaValue);
     deviceInfo->colorLeftGrip = __builtin_bswap32(m_controller->GetConfig().leftGripColor.rgbaValue);
     deviceInfo->colorRightGrip = __builtin_bswap32(m_controller->GetConfig().rightGripColor.rgbaValue);
+}
+
+void SwitchVirtualGamepadHandler::SetRacingMode(bool enabled)
+{
+    g_racing_mode.store(enabled, std::memory_order_relaxed);
 }
 
 void SwitchVirtualGamepadHandler::ConvertAxisToSwitchAxis(float x, float y, int32_t *x_out, int32_t *y_out)
