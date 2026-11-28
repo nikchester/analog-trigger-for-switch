@@ -10,6 +10,7 @@
 #include "network_module.h"
 #include "version.h"
 #include "SwitchHDLHandler.h"
+#include "SwitchVirtualGamepadHandler.h"
 #include "HidMitm.h"
 
 extern "C" char *fake_heap_start;
@@ -23,6 +24,21 @@ namespace syscon
         alignas(0x1000) u8 g_hdls_buffer[0x8000]; // 32 KiB
 
         bool g_hiddbg_initialized = false;
+
+        // Created and deleted by the Ultrahand package (src/ultrahand/package.ini).
+        constexpr char RacingFlagPath[] = CONFIG_PATH "racing.flag";
+        constexpr u32 RacingFlagPollTicks = 5;
+
+        void PollRacingFlag(IFileManager &fileManager, bool *racing_mode)
+        {
+            const bool flag = fileManager.open(RacingFlagPath, OpenFlags_Read) != nullptr;
+            if (flag == *racing_mode)
+                return;
+
+            *racing_mode = flag;
+            ::SwitchVirtualGamepadHandler::SetRacingMode(flag);
+            ::syscon::logger::LogInfo("Racing mode %s", flag ? "on" : "off");
+        }
 
         // Aborting with a step-tagged result rather than the service's own keeps
         // the failing call identifiable: the compiler merges these into a single
@@ -132,8 +148,12 @@ namespace syscon
         ::syscon::logger::LogInfo("Heap after startup: %ld bytes claimed", static_cast<long>(static_cast<char *>(sbrk(0)) - fake_heap_start));
 
         // Without power management nothing ever reports a shutdown; run until the console stops us.
-        while (R_FAILED(psc_rc) || ::syscon::psc::IsRunning())
+        bool racing_mode = false;
+        for (u32 tick = 0; R_FAILED(psc_rc) || ::syscon::psc::IsRunning(); tick++)
         {
+            if (tick % RacingFlagPollTicks == 0)
+                PollRacingFlag(fileManager, &racing_mode);
+
             svcSleepThread(1e+8L);
         }
 

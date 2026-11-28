@@ -1,4 +1,5 @@
 #include "drivers/BaseController.h"
+#include <algorithm>
 #include <cmath>
 #include <chrono>
 #include <cstring>
@@ -279,6 +280,15 @@ namespace controllerlib
         float sign;
     };
 
+    // Drivers normalize a trigger over its whole report range: -1 released, +1 fully pressed.
+    static float TriggerTravel(const ControllerAnalogConfig &binding, const AnalogValues &analog)
+    {
+        if (binding.bind == AnalogAxis::Unknown)
+            return 0.0f;
+
+        return std::clamp((binding.sign * analog[binding.bind] + 1.0f) / 2.0f, 0.0f, 1.0f);
+    }
+
     void BaseController::MapRawInputToNormalized(RawInputData &rawData, NormalizedButtonData *normalData)
     {
         normalData->motion = rawData.motion;
@@ -329,6 +339,10 @@ namespace controllerlib
         // Unknown is the "not bound to anything" axis; drivers never write it, and mapping reads
         // it whenever a button has no analog binding, so it has to read as centred.
         rawData.analog[AnalogAxis::Unknown] = 0.0f;
+
+        // Ahead of the deadzone: it is centred on 0, which is half a trigger's travel.
+        normalData->triggers[0] = TriggerTravel(GetConfig().buttonsAnalog[GamepadButton::ZL], rawData.analog);
+        normalData->triggers[1] = TriggerTravel(GetConfig().buttonsAnalog[GamepadButton::ZR], rawData.analog);
 
         for (AnalogAxis axis : AllAnalogAxes)
             rawData.analog[axis] = BaseController::ApplyDeadzone(GetConfig().analogDeadzonePercent[axis], rawData.analog[axis]);

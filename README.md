@@ -8,7 +8,14 @@ Sys-con is a Nintendo Switch module that adds support for all HID and XID joysti
 Only **USB** connection is supported (For Bluetooth connection prefer to use ndeadly's [MissionControl](https://github.com/ndeadly/MissionControl))
 
 ## Installation
-Download the latest zip from the [releases page](https://github.com/o0zz/sys-con/releases). Extract it to your SD card root folder and boot/reboot your switch.
+Download the latest zip from the [releases page](https://github.com/nikchester/sys-con/releases). Extract it to your SD card root folder, overwriting existing files, and reboot your switch.
+
+The zip ships `/config/sys-con/config.ini`. Keep it when updating: an older `config.ini` left in place can
+invert both sticks' Y axis, since its stick bindings use the opposite sign. Copy any custom sections over
+from your old file instead.
+
+[Racing mode](#racing-mode) is toggled from [Ultrahand](https://github.com/ppkantorski/Ultrahand-Overlay):
+the zip installs its package to `/switch/.packages/sys-con/`.
 
 ## Configuration
 sys-con comes with a configuration folder located in `/config/sys-con/`. It contains configuration for controllers (Button mappings, sticks configuration, triggers configuration, deadzones...).
@@ -59,6 +66,7 @@ Reboot the Nintendo Switch.
 - [x] Motion controls (mode=mitm only, for drivers that report it: Switch Pro, SInput, Steam Controller 2026, network controller)
 - [x] USB keyboard / mouse
 - [x] Re-attach a dropped controller with L+R or ZL+ZR, or as a sideways single Joy-Con for games that only accept those (see [Single Joy-Con mode](#single-joy-con-mode))
+- [x] Racing mode: the analog RT drives the right stick up as gas, toggled from Ultrahand (see [Racing mode](#racing-mode))
 
 ## Supported controller
 - [x] All PC Controllers
@@ -332,6 +340,24 @@ single left/right Joy-Cons), which is why a Pro Controller gets dropped there.
 - **Home only works on a right Joy-Con**: the console accepts only the buttons that side
   physically has, and a left Joy-Con has Capture instead.
 - **No rumble or motion.** A Joy-Con is a plain hiddbg device even in `mode=mitm`.
+
+## Racing mode
+The Switch's ZR is digital, so a game never sees how far an analog trigger is pressed. Some racing
+games read an analog throttle from the right stick instead. Racing mode feeds the controller's
+analog ZR (RT) into it: the trigger's travel pushes the right stick up, in place of the stick's
+own up/down. The stick's left/right, ZL and the other buttons stay as they are. The ZR press is
+dropped while the mode is on: a half-pressed trigger would otherwise also send full digital gas.
+In the game's control settings, bind accelerate to right stick up.
+
+The mode only changes controllers whose `ZR` is bound to an analog axis in `config.ini`.
+`[default]` binds it to `Ry`, where the drivers report the analog trigger, and the `xbox`,
+`xbox360`, `xbox360w`, `xboxone`, `xboxadapter` and `sinput` profiles keep that binding. A
+controller whose ZR is a button (`ZR=8`) keeps it as it is.
+
+### Turning it on and off
+Ultrahand: Packages → sys-con → Racing mode. The toggle creates or deletes
+`/config/sys-con/racing.flag`, and sys-con checks for the file every half second: no reboot, and
+the mode survives one. Without Ultrahand, create or delete the file by hand.
 
 ## Keyboard and mouse (experimental)
 A USB keyboard or mouse whose interface advertises the HID boot subclass is read in the HID
