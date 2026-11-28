@@ -521,8 +521,3 @@ In order to debug the applicaiton, you can directly refer to the logs available 
 - **Texita** For contributions to controller testing and mappings.
 - **gingerphoenix10** For implementing the Steam controller driver.
 - **hagenbui** For the Xbox Wireless Adapter driver ([sys-con-wireless-adapter-xbox](https://github.com/hagenbui/sys-con-wireless-adapter-xbox)), a port of [xow](https://github.com/medusalix/xow) by **medusalix**.
-
-## Support
-If you want to support this work 
-
-[![ko-fi](https://img.shields.io/badge/Ko--fi-Buy%20me%20a%20coffee-FF5E5B?logo=kofi&logoColor=white)](https://ko-fi.com/o0Zzz)
